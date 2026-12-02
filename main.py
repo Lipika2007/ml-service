@@ -20,7 +20,12 @@ ACTIVE_VERSION = os.getenv('MODEL_VERSION', 'v1')     # the live model (champion
 SHADOW_VERSION = os.getenv('SHADOW_VERSION', '')      # optional: model that is only logged
 LOG_FILE = Path(os.getenv('PREDICTION_LOG', 'predictions.jsonl'))
 DEFAULT_ORIGINS = 'http://localhost:5173,http://localhost:8080'
-CORS_ORIGINS = [o.strip() for o in os.getenv('CORS_ORIGINS', DEFAULT_ORIGINS).split(',')]
+_raw_origins = os.getenv('CORS_ORIGINS') or DEFAULT_ORIGINS
+CORS_ORIGINS = [
+    o.strip().strip('\'"').rstrip('/')
+    for o in _raw_origins.split(',')
+    if o.strip().strip('\'"')
+] or ['*']
 
 state = {}                   # holds the loaded models
 log_lock = threading.Lock()  # so two requests never write to the log at the same time
